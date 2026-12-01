@@ -112,15 +112,16 @@ create them.
 
 ## Runner image mode switch
 
-The default imports the prebuilt image by digest; `runner_image_commit`
-switches to the build-from-source fallback (see
+The default imports the prebuilt image by digest; `runner_image_build_ref`
+switches to the build-from-source fallback, which builds the public
+`nrit-alz-runner-image` repository at that tag or commit in-tenant (see
 [The runner image](https://docs.nrit.cloud/setup/bootstrap/#the-runner-image)).
 
 Moving between the two is a tfvars change (set or unset
-`runner_image_commit`) plus a `-target='module.runners'` apply with the
+`runner_image_build_ref`) plus a `-target='module.runners'` apply with the
 `runner-image.tf` resources targeted alongside; Terraform swaps the registry
 and repoints the job. The knobs are mutually exclusive by design:
-`runner_image_commit` set wins and the import pins are ignored.
+`runner_image_build_ref` set wins and the import pins are ignored.
 
 Known migration hiccup: the Container App Job PUT validates the image pull
 server-side, and on a mode switch the job update races the creation of the
@@ -152,7 +153,7 @@ license variables are repository variables.
 
 ## Known permadiff: do not apply the ACR bypass revert (build-from-source fallback only)
 
-Only on the build-from-source fallback (`runner_image_commit` set); the
+Only on the build-from-source fallback (`runner_image_build_ref` set); the
 default import path has no module-owned registry and no build task, so this
 permadiff does not appear there.
 

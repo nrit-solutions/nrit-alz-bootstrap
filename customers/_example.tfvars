@@ -133,10 +133,9 @@ amba_action_group_email = "alerts@customer.example" # monitored inbox for every 
 # Protection on the organization plan; a Free organization sets false.
 # secret_scanning = true
 # Sovereignty fallback: build the image in-tenant from source instead. Set a
-# commit SHA of nrit-alz-bootstrap holding runner-image/github-runner-aca;
-# applying then needs TF_VAR_github_token exported and stores that PAT in the
-# customer tenant's ACR build task:
-# runner_image_commit = "<sha>"
+# release tag (or full commit SHA) of the public nrit-alz-runner-image
+# repository; no token is needed:
+# runner_image_build_ref = "v2.5.0"
 
 # Runner registration auth (self_hosted_private only). Recommended: a GitHub
 # App with repository permissions Administration read/write and Actions read,

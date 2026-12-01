@@ -146,11 +146,10 @@ module "runners" {
   # the bootstrap-owned registry (runner-image.tf); the module then only
   # grants AcrPull to the runner identity and points the job at the digest,
   # and the job pulls with that identity because no registry password is set.
-  # Fallback: runner_image_commit builds from source with a module-owned ACR
-  # and build task; the task clones the private context repo with github_token
-  # (override via runner_image_context_token), and a commit SHA (not a branch)
-  # keeps the image tag content-addressed so a Dockerfile change redeploys the
-  # job. The task/dockerfile/context values on the import path are dead: the
+  # Fallback: runner_image_build_ref builds the public nrit-alz-runner-image
+  # repository, the same source as the prebuilt image, with a module-owned ACR
+  # and build task. A pinned tag or commit keeps the image tag content-addressed
+  # so a new ref redeploys the job. The task/dockerfile/context values on the import path are dead: the
   # variable type requires them, but with no module registry no task exists.
   use_default_container_image                          = false
   container_registry_creation_enabled                  = local.runner_image_from_source
@@ -165,9 +164,9 @@ module "runners" {
     container_app = {
       task_name            = "github-container-app-image-build-task"
       dockerfile_path      = "Dockerfile"
-      context_path         = "https://github.com/nrit-solutions/nrit-alz-bootstrap#${var.runner_image_commit}:runner-image/github-runner-aca"
-      context_access_token = coalesce(var.runner_image_context_token, var.github_token)
-      image_names          = ["github-runner:alz-${substr(var.runner_image_commit, 0, 7)}"]
+      context_path         = "https://github.com/nrit-solutions/nrit-alz-runner-image#${var.runner_image_build_ref}"
+      context_access_token = var.runner_image_context_token
+      image_names          = ["alz-runner:${var.runner_image_build_ref}"]
     }
     } : {
     container_app = {
