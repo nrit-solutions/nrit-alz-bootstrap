@@ -7,7 +7,7 @@
 # No docker, no GitHub token, and no cross-tenant PAT stored in the customer
 # tenant. The Container App Job pulls from this registry over a private
 # endpoint, so the posture keeps private-endpoint pulls and no public runtime
-# dependency. Setting runner_image_commit switches to the build-from-source
+# dependency. Setting runner_image_build_ref switches to the build-from-source
 # fallback (module-owned ACR with build tasks) and disables this whole file.
 
 resource "azurerm_container_registry" "runner" {

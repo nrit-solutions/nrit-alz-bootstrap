@@ -95,9 +95,9 @@ locals {
 
   # Runner image ------------------------------------------------------------
   # Default: import the prebuilt signed image from GHCR by digest
-  # (runner-image.tf). Fallback: runner_image_commit switches to the in-tenant
-  # ACR build tasks (build from source).
-  runner_image_from_source = var.runner_image_commit != null
+  # (runner-image.tf). Fallback: runner_image_build_ref switches to the
+  # in-tenant ACR build tasks (build from source).
+  runner_image_from_source = var.runner_image_build_ref != null
   runner_image_import      = local.use_private_networking && !local.runner_image_from_source
 
   # Registry names are globally unique, alphanumeric only. Built from vars,

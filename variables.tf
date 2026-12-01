@@ -481,7 +481,7 @@ variable "container_app_polling_interval_seconds" {
 }
 
 variable "runner_image_repository" {
-  description = "Public registry path of the prebuilt signed runner image, without tag or digest. The default is the NRIT-published image; its current release is listed at https://docs.nrit.cloud/reference/versions/#runner-image-pin. Only used when runner_image_commit is null."
+  description = "Public registry path of the prebuilt signed runner image, without tag or digest. The default is the NRIT-published image; its current release is listed at https://docs.nrit.cloud/reference/versions/#runner-image-pin. Only used when runner_image_build_ref is null."
   type        = string
   default     = "ghcr.io/nrit-solutions/alz-runner"
 }
@@ -502,14 +502,18 @@ variable "runner_image_digest" {
   }
 }
 
-variable "runner_image_commit" {
-  description = "Build-from-source fallback for sovereignty-sensitive customers: the nrit-alz-bootstrap git ref (commit SHA preferred) that holds runner-image/github-runner-aca. When set, the runner image is built by an in-tenant ACR build task from that ref instead of importing the prebuilt signed image, and the runner_image_repository/version/digest pins are ignored. Use a commit SHA so the image tag changes when the Dockerfile changes and the Container App Job redeploys."
+variable "runner_image_build_ref" {
+  description = "Build-from-source fallback for sovereignty-sensitive customers: a release tag (for example v2.5.0) or full commit SHA of the public nrit-solutions/nrit-alz-runner-image repository. When set, an in-tenant ACR build task builds the runner image from that ref, the same source as the prebuilt image, instead of importing the prebuilt signed image, and the runner_image_repository/version/digest pins are ignored. A new ref redeploys the Container App Job."
   type        = string
   default     = null
+  validation {
+    condition     = var.runner_image_build_ref == null || can(regex("^(v[0-9]+\\.[0-9]+\\.[0-9]+|[0-9a-f]{40})$", var.runner_image_build_ref))
+    error_message = "runner_image_build_ref must be a release tag like v2.5.0 or a full 40-character commit SHA, never a branch."
+  }
 }
 
 variable "runner_image_context_token" {
-  description = "Token the ACR build task uses to clone the build context for the build-from-source fallback (runner_image_commit set). The context is the public bootstrap repository, so it is normally unneeded; falls back to github_token. Provide via TF_VAR_runner_image_context_token; never put this in a tfvars file. Unused on the default import path, which needs no token at all."
+  description = "Token the ACR build task uses to clone the build context for the build-from-source fallback (runner_image_build_ref set). The context is the public nrit-alz-runner-image repository, so leave it null; set it only for a private mirror of that repository. Provide via TF_VAR_runner_image_context_token; never put this in a tfvars file."
   type        = string
   sensitive   = true
   default     = null

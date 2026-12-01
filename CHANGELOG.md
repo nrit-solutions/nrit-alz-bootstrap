@@ -11,6 +11,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The build-from-source runner fallback builds the public
+  `nrit-alz-runner-image` repository instead of a vendored copy in this
+  repository, so it gets the same non-root image as the prebuilt one. The old
+  copy ran jobs as root with passwordless sudo, so a job could read the
+  runners App private key (nrit-alz-bootstrap-ops#67). The variable is
+  renamed from `runner_image_commit` (a bootstrap commit) to
+  `runner_image_build_ref` (a runner-image release tag such as `v2.5.0`, or a
+  full commit SHA). The build needs no GitHub token any more:
+  `runner_image_context_token` is only for a private mirror. A stamp on the
+  default import path needs no apply. A stamp that set `runner_image_commit`
+  replaces it with `runner_image_build_ref` and applies
+  `-target='module.runners'`.
+
+### Removed
+
+- `runner-image/github-runner-aca/`, the vendored fallback image.
+
 ### Added
 
 - `SECURITY.md` names private vulnerability reporting on this repository as
