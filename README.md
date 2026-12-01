@@ -243,3 +243,13 @@ private key blocks and any file named `tfplan*`, and run again on every pull
 request in `.github/workflows/pr-checks.yml`. Write plans to `$TMPDIR`, never
 into the repository: a plan file embeds the full state, including every secret
 the bootstrap writes.
+
+## Related repositories
+
+- `nrit-alz-runner-image`: builds the signed runner image this bootstrap
+  imports by digest.
+- `nrit-alz-customer-template`: the template this bootstrap generates each
+  customer's live repository from.
+- `tfpr`: the engine entrypoint the generated repository calls at a pinned
+  tag. This bootstrap sets the variables, secrets and environments its jobs
+  read, including the license from the license issuer.
