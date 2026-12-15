@@ -114,7 +114,10 @@ if [ "$(az provider show --namespace Microsoft.Storage --query registrationState
 fi
 
 echo "Ensuring resource group..."
-az group create --name "$resource_group" --location "$location" --output none
+# az group create on an existing group drops the tags an operator set on it.
+if [ "$(az group exists --name "$resource_group")" != "true" ]; then
+  az group create --name "$resource_group" --location "$location" --output none
+fi
 
 if az storage account show --name "$account_name" --resource-group "$resource_group" --output none 2>/dev/null; then
   echo "Account exists, re-ensuring settings..."

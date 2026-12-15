@@ -26,6 +26,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The `container_app_max_execution_count` description no longer calls a
   higher cap cost-neutral: in an outage every slot can hold a hung execution
   until `container_app_replica_timeout`. No apply needed.
+- `scripts/create-backend.sh` creates the bootstrap resource group only when
+  it is missing. `az group create` on an existing group drops its tags, so
+  every run removed tags an operator had set. No apply needed.
 - The build-from-source runner fallback builds the public
   `nrit-alz-runner-image` repository instead of a vendored copy in this
   repository, so it gets the same non-root image as the prebuilt one. The old
