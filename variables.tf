@@ -390,7 +390,7 @@ variable "runner_compute_type" {
 }
 
 variable "container_app_max_execution_count" {
-  description = "Maximum concurrent Container App Job executions for the self_hosted_private posture with runner_compute_type = azure_container_app. Each execution is one ephemeral runner; the job still scales to zero when idle, so a higher cap is cost-neutral (billed per vCPU/GiB-second of actual execution). Default 1 runs jobs one at a time. Maps to the AVM module input of the same name."
+  description = "Maximum concurrent Container App Job executions for the self_hosted_private posture with runner_compute_type = azure_container_app. Each execution is one ephemeral runner, billed per vCPU/GiB-second while it runs, and the job scales to zero when idle. A higher cap costs nothing extra while runs end normally, but it is also the number of hung executions an outage can bill at once, each up to container_app_replica_timeout. Default 1 runs jobs one at a time. Maps to the AVM module input of the same name."
   type        = number
   default     = 1
   validation {
@@ -487,13 +487,13 @@ variable "runner_image_repository" {
 }
 
 variable "runner_image_version" {
-  description = "Version (image tag) of the prebuilt runner image. Recorded as the target tag in the in-tenant registry so an operator can read which image version a customer runs. Must belong together with runner_image_digest; take both from the same release, listed at https://docs.nrit.cloud/reference/versions/#runner-image-pin."
+  description = "Version (image tag) of the prebuilt runner image. Recorded as the target tag in the in-tenant registry the job pulls from, so an operator can read which image version a customer runs. Must belong together with runner_image_digest; take both from the same release, listed at https://docs.nrit.cloud/reference/versions/#runner-image-pin."
   type        = string
   default     = "2.0.0"
 }
 
 variable "runner_image_digest" {
-  description = "Manifest digest of the prebuilt runner image. The digest, not the tag, is what gets imported and what the Container App Job pulls, so it is pinned to exactly the signed artifact; a release bump changes runner_image_version and this digest together."
+  description = "Manifest digest of the prebuilt runner image. The digest, not the tag, is what gets imported into the in-tenant registry and what the Container App Job pulls from there, so it is pinned to exactly the signed artifact; a release bump changes runner_image_version and this digest together."
   type        = string
   default     = "sha256:a356a4e5b59bc0aeaf884e844f33f18b2e879a465fbd74defb383f842fab78a1"
   validation {

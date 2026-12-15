@@ -10,8 +10,9 @@
 #
 # Cost: the default runner_compute_type is azure_container_app, Container App
 # Jobs that scale to zero when idle, so you pay only while a deploy runs.
-# container_app_max_execution_count caps concurrency (default 1); raising it is
-# cost-neutral because the job scales to zero. azure_container_instance is the
+# container_app_max_execution_count caps concurrency (default 1). It costs
+# nothing while runs end normally, but it is also the ceiling on what hung
+# executions can burn in an outage. azure_container_instance is the
 # always-on alternative, sized by container_instance_count (a standing cost).
 
 # Container Apps needs the Microsoft.App resource provider registered. Harmless
@@ -143,9 +144,10 @@ module "runners" {
   container_instance_use_availability_zones = false
 
   # Runner image. Default: the prebuilt signed image, imported by digest into
-  # the bootstrap-owned registry (runner-image.tf); the module then only
+  # the bootstrap-owned Basic registry (runner-image.tf); the module then only
   # grants AcrPull to the runner identity and points the job at the digest,
-  # and the job pulls with that identity because no registry password is set.
+  # and the job pulls with that identity over the registry's public endpoint
+  # because no registry password is set.
   # Fallback: runner_image_build_ref builds the public nrit-alz-runner-image
   # repository, the same source as the prebuilt image, with a module-owned ACR
   # and build task. A pinned tag or commit keeps the image tag content-addressed
