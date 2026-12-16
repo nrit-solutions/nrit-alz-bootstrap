@@ -124,16 +124,39 @@ and repoints the job. The knobs are mutually exclusive by design:
 `runner_image_build_ref` set wins and the import pins are ignored.
 
 Known migration hiccup: the Container App Job PUT validates the image pull
-server-side, and on a mode switch the job update races the creation of the
-registry's private DNS zone and endpoint (the zone can also collide with
-the module's not-yet-destroyed old zone), so the update can fail with
-"unable to pull image using Managed identity". Re-run the same apply until
-clean; each pass completes more of the chain and the job update succeeds
-once the endpoint resolves. A fresh onboarding does not hit this, because
-the Container Apps environment creation gives the endpoint a ten-minute
-head start. Note the old registry is destroyed before the job repoints, so
-finish the re-applies promptly: until then a queued workflow job cannot
-pull.
+server-side. Switching to the build-from-source fallback, the job update can
+race the creation of the module's registry private DNS zone and endpoint and
+fail with "unable to pull image using Managed identity". Re-run the same
+apply until clean. Switching back to the default needs no private endpoint,
+so the job repoints as soon as the import has run. The old registry is
+destroyed before the job repoints, so finish the apply promptly: until then a
+queued workflow job cannot pull.
+
+## Moving an existing stamp to the Basic registry
+
+Until December 2026 the default path used a Premium registry behind a
+private endpoint with its own `privatelink.azurecr.io` zone. The default is
+now a Basic registry on its public endpoint (Entra auth only, admin user
+off), which saves about EUR 52 a month per stamp. Premium does not downgrade
+while a private endpoint is attached, so a stamp moves in two applies, at a
+time when no workflow job runs:
+
+```sh
+terraform apply -var-file=<tfvars> \
+  -target=azurerm_private_endpoint.runner_registry \
+  -target=azurerm_private_dns_zone_virtual_network_link.runner_registry \
+  -target=azurerm_private_dns_zone.runner_registry
+terraform apply -var-file=<tfvars> \
+  -target=azurerm_container_registry.runner -target='module.runners'
+```
+
+The first apply only destroys the endpoint, the vnet link and the zone. From
+then until the second apply finishes, runners cannot pull. The second changes
+the registry in place (Premium to Basic, public access on); the registry, its
+image and the job's image reference stay as they are. Grep both plans for
+`must be replaced`: neither may replace the registry, the virtual network or
+the job. The module's registry endpoint subnet stays; the state blob endpoint
+uses it.
 
 ## GitHub auth
 
