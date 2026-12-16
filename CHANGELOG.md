@@ -13,22 +13,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The default runner image registry is now Basic on its public endpoint
-  instead of Premium behind a private endpoint. The prebuilt image is still
-  imported by digest and the job still pulls with the runner identity. The
-  private endpoint, its `privatelink.azurecr.io` zone and the vnet link are
-  gone. This saves about EUR 52 a month per stamp. The registry allows Entra
-  auth only and holds a copy of a public image. A direct pull from ghcr.io
-  was tested and rejected: the AVM runners module (0.6.0 to 0.6.2) always
-  writes a managed-identity registry entry, and Container Apps refuses one
-  for a registry outside ACR. Needs a two-step apply per stamp, see
-  [Moving an existing stamp to the Basic registry](README.md#moving-an-existing-stamp-to-the-basic-registry).
-- The `container_app_max_execution_count` description no longer calls a
-  higher cap cost-neutral: in an outage every slot can hold a hung execution
-  until `container_app_replica_timeout`. No apply needed.
-- `scripts/create-backend.sh` creates the bootstrap resource group only when
-  it is missing. `az group create` on an existing group drops its tags, so
-  every run removed tags an operator had set. No apply needed.
 - The build-from-source runner fallback builds the public
   `nrit-alz-runner-image` repository instead of a vendored copy in this
   repository, so it gets the same non-root image as the prebuilt one. The old
@@ -122,6 +106,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scripts need and which Windows setups work. No apply needed.
 - This repository was published on 2026-10-14 from the private operator
   repository. It carries no earlier history. No apply needed.
+
+## [2026-12-15]
+
+### Changed
+
+- The default runner image registry is now Basic on its public endpoint
+  instead of Premium behind a private endpoint. The prebuilt image is still
+  imported by digest and the job still pulls with the runner identity. The
+  private endpoint, its `privatelink.azurecr.io` zone and the vnet link are
+  gone. This saves about EUR 52 a month per stamp. The registry allows Entra
+  auth only and holds a copy of a public image. A direct pull from ghcr.io
+  was tested and rejected: the AVM runners module (0.6.0 to 0.6.2) always
+  writes a managed-identity registry entry, and Container Apps refuses one
+  for a registry outside ACR. Needs a two-step apply per stamp, see
+  [Moving an existing stamp to the Basic registry](README.md#moving-an-existing-stamp-to-the-basic-registry).
+- The `container_app_max_execution_count` description no longer calls a
+  higher cap cost-neutral: in an outage every slot can hold a hung execution
+  until `container_app_replica_timeout`. No apply needed.
+- `scripts/create-backend.sh` creates the bootstrap resource group only when
+  it is missing. `az group create` on an existing group drops its tags, so
+  every run removed tags an operator had set. No apply needed.
 
 ## [2026-10-22]
 
