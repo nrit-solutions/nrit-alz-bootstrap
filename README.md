@@ -23,7 +23,7 @@ the operator detail the site does not cover.
 ## What it creates
 
 | File | What |
-|---|---|
+| --- | --- |
 | `state.tf` | The customer's state account: Entra ID only, versioning, 30-day soft delete, point-in-time restore, a CanNotDelete lock, and optional audit logs |
 | `identity.tf` | The plan (Reader) and apply (Owner) identities at `management_group_scope_id`, federated to the `plan` and `apply` environments |
 | `github.tf` | The customer repository from the template, its variables, secrets, environments, Actions allow-list, secret scanning, and merge-gate ruleset, plus `live/customer.hcl` and `.github/CODEOWNERS` written once |
@@ -261,9 +261,9 @@ the same way.
 ## Working on this repository
 
 Install the hooks once with `pre-commit install` (`mise install` gives you
-the pinned `terraform` and `pre-commit`). They format Terraform, refuse
-private key blocks and any file named `tfplan*`, and run again on every pull
-request in `.github/workflows/pr-checks.yml`. Write plans to `$TMPDIR`, never
+the pinned `terraform`, `pre-commit` and `node`). They format Terraform, lint
+Markdown, refuse private key blocks and any file named `tfplan*`, and run
+again on every pull request in `.github/workflows/pr-checks.yml`. Write plans to `$TMPDIR`, never
 into the repository: a plan file embeds the full state, including every secret
 the bootstrap writes.
 
