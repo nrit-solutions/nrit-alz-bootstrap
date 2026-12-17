@@ -4,7 +4,8 @@
   "features": {
     "ghcr.io/devcontainers/features/azure-cli:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.16.5" }
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.16.5" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "24.24.0" }
   },
   "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces,type=bind,consistency=cached",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",

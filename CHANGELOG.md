@@ -11,6 +11,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Markdown is linted with markdownlint-cli2, as a pre-commit hook and so in
+  `pr-checks.yml` too. `.markdownlint-cli2.jsonc` turns off line length
+  (MD013) and inline HTML (MD033) and allows repeated headings under
+  different parents (MD024), such as `### Added` in each changelog section.
+  `mise.toml` and the dev container pin the node the hook runs on. No apply
+  needed.
+- `SECURITY.md` names private vulnerability reporting on this repository as
+  the route for security problems, with scope and response times. No apply
+  needed.
+- A dev container (`.devcontainer/`) with the pinned toolchain for operators
+  on Windows, and a Workstation section in the README that states what the
+  scripts need and which Windows setups work. No apply needed.
+- This repository was published on 2026-10-14 from the private operator
+  repository. It carries no earlier history. No apply needed.
+
 ### Changed
 
 - The build-from-source runner fallback builds the public
@@ -25,19 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   default import path needs no apply. A stamp that set `runner_image_commit`
   replaces it with `runner_image_build_ref` and applies
   `-target='module.runners'`.
-
-### Removed
-
-- `runner-image/github-runner-aca/`, the vendored fallback image.
-
-### Added
-
-- `SECURITY.md` names private vulnerability reporting on this repository as
-  the route for security problems, with scope and response times. No apply
-  needed.
-
-### Changed
-
 - A new stamp waits 120 seconds between the runner environment and the runner
   job, as the runners module did for its own environment. An existing stamp
   adds only the wait resource on its next apply.
@@ -85,6 +89,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and the bootstrap ignores later content changes, so existing repositories
   see no diff.
 
+### Removed
+
+- `runner-image/github-runner-aca/`, the vendored fallback image.
+
 ### Fixed
 
 - The plan identity is back on Storage Blob Data Contributor on the state
@@ -98,14 +106,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and put it back after: `az lock delete -n state-cannot-delete -g
   rg-cicd-state-<region>`, the targeted apply, then
   `terraform apply -var-file=<tfvars> -target=azurerm_management_lock.state`.
-
-### Added
-
-- A dev container (`.devcontainer/`) with the pinned toolchain for operators
-  on Windows, and a Workstation section in the README that states what the
-  scripts need and which Windows setups work. No apply needed.
-- This repository was published on 2026-10-14 from the private operator
-  repository. It carries no earlier history. No apply needed.
 
 ## [2026-12-15]
 

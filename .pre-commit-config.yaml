@@ -21,6 +21,14 @@ repos:
         exclude: \.md$
       - id: check-yaml
 
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+        # pre-commit ignores a node under $HOME, so without this it downloads
+        # its own instead of the one mise.toml pins
+        language_version: system
+
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.108.1
     hooks:

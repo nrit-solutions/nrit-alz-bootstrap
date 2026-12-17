@@ -1,5 +1,8 @@
 # The pre-commit toolchain, pinned so local hooks and the pr-checks workflow
 # run identical versions. terraform is also what the operator applies with.
+# node runs the markdownlint-cli2 hook; pre-commit uses it instead of
+# downloading its own.
 [tools]
 terraform = "1.16.5"
 pre-commit = "4.6.1"
+node = "24.24.0"
