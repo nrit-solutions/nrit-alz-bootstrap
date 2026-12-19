@@ -110,6 +110,47 @@ A repository where the variables were set by hand lists them in
 `adopt_tfpr_variables`, so the first plan imports them instead of failing to
 create them.
 
+## Tags
+
+`tags` in the tfvars is a map that goes on every taggable resource and resource
+group the bootstrap creates, also inside the runners module.
+`scripts/create-backend.sh` puts the same map on the bootstrap state account
+and its resource group. The names and values are the customer's choice. The
+default is empty and sets nothing. `customers/_example.tfvars` has an example
+set.
+
+Azure has [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources#limitations)
+that a plan does not check. The strictest here come from the private DNS zones
+on `self_hosted_private`: at most 15 tags, and names without spaces,
+parentheses or other special characters that do not start with a number.
+
+Set it when an Azure Policy adds tags to these resources. Terraform does not
+know tags a policy added, so the next plan removes them, the policy adds them
+again, and every plan shows the same diff. Put the names and values that are in
+Azure in the input first. The plan then shows no change for a resource whose
+tags match the input, and an in-place update for any other.
+
+Adding or changing tags updates resources in place and replaces none. Two
+exceptions exist on the build-from-source fallback (`runner_image_build_ref`
+set):
+
+- The registry's private endpoint gets no tags, because the AVM modules offer
+  no input for it. A policy that tags it leaves a diff on every plan.
+- The runner image is built again, because the module starts a build when its
+  build task changes. The plan shows this as `task_run` being replaced. No
+  Azure resource is replaced.
+
+That build needs the registry's task bypass, and the same plan switches it off
+(see the [known permadiff](#known-permadiff-do-not-apply-the-acr-bypass-revert-build-from-source-fallback-only)).
+So on the fallback, add or change tags in three steps:
+
+1. Update the registry alone:
+   `terraform apply -var-file=<tfvars> -target='module.runners[0].module.container_registry[0].module.container_registry.azurerm_container_registry.this'`
+2. Restore the bypass with the `az rest` command from that section.
+3. Apply the rest with `terraform apply -var-file=<tfvars> -refresh=false`.
+   Without the refresh the plan does not switch the bypass off again. It must
+   show no change to the registry.
+
 ## Runner image mode switch
 
 The default imports the prebuilt image by digest; `runner_image_build_ref`
@@ -266,6 +307,10 @@ Markdown, refuse private key blocks and any file named `tfplan*`, and run
 again on every pull request in `.github/workflows/pr-checks.yml`. Write plans to `$TMPDIR`, never
 into the repository: a plan file embeds the full state, including every secret
 the bootstrap writes.
+
+`tests/test_create_backend.py` checks the tags `scripts/create-backend.sh`
+sets, with `az` stubbed. It needs `terraform`, `python3` and `jq`, and no Azure
+login. It also runs on every pull request.
 
 ## Related repositories
 
