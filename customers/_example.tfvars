@@ -71,7 +71,6 @@ network_posture = "github_hosted"
 # from location. A repository created before the bootstrap wrote this file sets
 # write_customer_hcl = false.
 amba_action_group_email = "alerts@customer.example" # monitored inbox for every AMBA alert
-# business_unit         = "contoso"             # businessunit tag; default customer_name
 # write_customer_hcl    = true
 
 # .github/CODEOWNERS, written once into the new repository: the approver team

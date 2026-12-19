@@ -322,15 +322,9 @@ variable "default_branch" {
 # customer.hcl -----------------------------------------------------------------
 
 variable "write_customer_hcl" {
-  description = "Write live/customer.hcl into the customer repository once, with tenant_root_id (from management_group_scope_id), location, location_short, business_unit and amba_action_group_email. The repository owns the file after that: later edits are never overwritten, and the write fails rather than replace a file that is already there. Set false for a repository created before the bootstrap wrote it."
+  description = "Write live/customer.hcl into the customer repository once, with tenant_root_id (from management_group_scope_id), location, location_short and amba_action_group_email. The repository owns the file after that: later edits are never overwritten, and the write fails rather than replace a file that is already there. Set false for a repository created before the bootstrap wrote it."
   type        = bool
   default     = true
-}
-
-variable "business_unit" {
-  description = "Value of the businessunit tag on the platform resources, written to live/customer.hcl. Null uses customer_name."
-  type        = string
-  default     = null
 }
 
 variable "amba_action_group_email" {

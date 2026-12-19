@@ -59,9 +59,6 @@ locals {
       location       = ${jsonencode(var.location)}
       location_short = ${jsonencode(var.location_short)}
 
-      # Value of the businessunit tag on the platform resources.
-      business_unit = ${jsonencode(coalesce(var.business_unit, var.customer_name))}
-
       # Monitored inbox every Azure Monitor Baseline Alert routes to.
       amba_action_group_email = ${jsonencode(var.amba_action_group_email)}
     }
