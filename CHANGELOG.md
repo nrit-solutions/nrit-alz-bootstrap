@@ -92,6 +92,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - `runner-image/github-runner-aca/`, the vendored fallback image.
+- The `business_unit` input. New repositories get a `live/customer.hcl` without
+  `business_unit`: the customer template reads it from each `subscription.hcl`.
+  No apply needed: the file is written once and later content changes are
+  ignored, so existing repositories see no diff. An existing repository keeps
+  `business_unit` in `customer.hcl` until its `live/root.hcl` reads it from
+  `subscription.hcl`, as the current template does. Until then, do not delete
+  `customer.hcl` to have the bootstrap write it again: the new file lacks the
+  value and every unit fails to plan. Delete the `business_unit` line from a
+  tfvars that sets it, or the plan warns about an undeclared variable.
 
 ### Fixed
 
