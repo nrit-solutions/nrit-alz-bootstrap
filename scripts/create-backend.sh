@@ -15,6 +15,9 @@
 # It is idempotent: re-run it whenever your public IP changes, or to re-ensure
 # any setting. Each run resets the firewall to exactly your current IP.
 #
+# The resource group and the account get the tags map from the tfvars, the same
+# input Terraform uses. A re-run adds or updates those tags and removes none.
+#
 # Usage:
 #   scripts/create-backend.sh -f ../<msp>-operator/customers/<customer>.tfvars
 #   scripts/create-backend.sh -s <sub-id> -l westeurope --location-short weu
@@ -24,6 +27,7 @@ subscription_id=""
 location=""
 location_short=""
 var_file=""
+tags=()
 
 usage() {
   cat >&2 <<'EOF'
@@ -31,7 +35,7 @@ Create the IP-locked storage account for the bootstrap's Terraform state.
 
 Options:
   -f, --var-file PATH        Customer tfvars to read subscription id, location,
-                             and location_short from.
+                             location_short, and tags from.
   -s, --subscription-id ID   Override management_subscription_id.
   -l, --location NAME        Override location (for example westeurope).
       --location-short CODE  Override location_short (for example weu).
@@ -46,6 +50,22 @@ EOF
 tfvar() {
   local key="$1" file="$2"
   sed -n -E "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*\"([^\"]*)\".*/\1/p" "$file" | head -n1
+}
+
+# Terraform parses the map, in its own data dir so the customer's initialised backend stays out of it.
+tfvar_tags() {
+  local file dir json
+  file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+  dir="$(mktemp -d)"
+  printf 'variable "tags" {\n  type    = map(string)\n  default = {}\n}\n' > "$dir/main.tf"
+  # An undeclared variable prints a warning before the result.
+  json="$(echo 'jsonencode(var.tags)' |
+    TF_DATA_DIR="$dir/.terraform" terraform -chdir="$dir" console -no-color -var-file="$file" | tail -n1)" || {
+    rm -rf "$dir"
+    return 1
+  }
+  rm -rf "$dir"
+  jq -r 'fromjson // {} | to_entries[] | select(.value != null) | "\(.key)=\(.value)"' <<<"$json"
 }
 
 while [ $# -gt 0 ]; do
@@ -64,6 +84,10 @@ if [ -n "$var_file" ]; then
   [ -z "$subscription_id" ] && subscription_id="$(tfvar management_subscription_id "$var_file")"
   [ -z "$location" ] && location="$(tfvar location "$var_file")"
   [ -z "$location_short" ] && location_short="$(tfvar location_short "$var_file")"
+  tag_lines="$(tfvar_tags "$var_file")" || { echo "Could not read tags from $var_file" >&2; exit 2; }
+  while IFS= read -r tag; do
+    [ -n "$tag" ] && tags+=("$tag")
+  done <<<"$tag_lines"
 fi
 
 : "${subscription_id:?subscription id is required (use --var-file or --subscription-id)}"
@@ -113,14 +137,24 @@ if [ "$(az provider show --namespace Microsoft.Storage --query registrationState
   az provider register --namespace Microsoft.Storage --wait --output none
 fi
 
+merge_tags() {
+  [ "${#tags[@]}" -gt 0 ] || return 0
+  az tag update --resource-id "$1" --operation Merge --tags "${tags[@]}" --output none
+}
+
 echo "Ensuring resource group..."
 # az group create on an existing group drops the tags an operator set on it.
-if [ "$(az group exists --name "$resource_group")" != "true" ]; then
-  az group create --name "$resource_group" --location "$location" --output none
+if [ "$(az group exists --name "$resource_group")" = "true" ]; then
+  merge_tags "/subscriptions/${subscription_id}/resourceGroups/${resource_group}"
+else
+  az group create --name "$resource_group" --location "$location" \
+    ${tags[@]+--tags "${tags[@]}"} --output none
 fi
 
 if az storage account show --name "$account_name" --resource-group "$resource_group" --output none 2>/dev/null; then
   echo "Account exists, re-ensuring settings..."
+  # First, because a policy that requires tags can deny an update without them.
+  merge_tags "/subscriptions/${subscription_id}/resourceGroups/${resource_group}/providers/Microsoft.Storage/storageAccounts/${account_name}"
   az storage account update \
     --name "$account_name" \
     --resource-group "$resource_group" \
@@ -147,6 +181,7 @@ else
     --public-network-access Enabled \
     --default-action Deny \
     --bypass AzureServices \
+    ${tags[@]+--tags "${tags[@]}"} \
     --output none
 fi
 

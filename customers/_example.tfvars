@@ -147,8 +147,18 @@ amba_action_group_email = "alerts@customer.example" # monitored inbox for every 
 # Fallback when unset: a PAT via TF_VAR_github_runners_token. PATs expire,
 # and an expired one silently stops all runner scale-up.
 
-tags = {
-  managed_by = "terraform"
-  component  = "cicd-bootstrap"
-  customer   = "contoso"
-}
+# Tags on every taggable resource and resource group the bootstrap creates,
+# scripts/create-backend.sh included. Default none. Set them when a tag policy
+# is active, or the next plan removes the tags the policy added. This is the
+# set the customer template uses. It is only an example: replace it with the
+# customer's own names and values.
+# tags = {
+#   businessunit    = "platform"
+#   env             = "prod"
+#   costcenter      = "platform"
+#   app             = "alz-platform-bootstrap"
+#   opsteam         = "platform-team"
+#   criticality     = "mission-critical"
+#   confidentiality = "confidential"
+#   "managed-by"    = "terraform"
+# }
