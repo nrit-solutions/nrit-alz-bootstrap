@@ -52,6 +52,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     untagged there.
 - `tests/test_create_backend.py`: an offline test for the tags
   `scripts/create-backend.sh` sets, run by `pr-checks.yml`. No apply needed.
+- `tests/options.tftest.hcl`: an offline `terraform test` with mocked providers
+  that plans the bootstrap without CODEOWNERS and with self-hosted runners, run
+  by `pr-checks.yml`. No apply needed.
 
 ### Changed
 
@@ -129,9 +132,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `customer.hcl` to have the bootstrap write it again: the new file lacks the
   value and every unit fails to plan. Delete the `business_unit` line from a
   tfvars that sets it, or the plan warns about an undeclared variable.
+- The `runner_compute_type` and `container_instance_count` inputs. Self-hosted
+  runners are always Container App Jobs, which was the default. The
+  `azure_container_instance` type never planned: it failed with
+  `Invalid index`. Delete both lines from a tfvars that sets them, or the plan
+  warns about an undeclared variable. No apply needed: on the default runners
+  the plan does not change.
 
 ### Fixed
 
+- `write_codeowners = false` with an empty `apply_approvers` can be planned. It
+  failed on a null value in the CODEOWNERS text, also when the file was not
+  written. No apply needed.
 - The plan identity is back on Storage Blob Data Contributor on the state
   container. With Storage Blob Data Reader (since 2026-10-12) every pull
   request that adds a unit failed at `terraform init`, because init creates

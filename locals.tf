@@ -64,7 +64,7 @@ locals {
     }
   EOT
 
-  codeowners_owner = length(var.apply_approvers) > 0 ? "@${var.github_organization}/${github_team.approvers[0].slug}" : null
+  codeowners_owner = length(var.apply_approvers) > 0 ? "@${var.github_organization}/${github_team.approvers[0].slug}" : ""
 
   codeowners = <<-EOT
     # Code owners for this infrastructure-live repository, written once by

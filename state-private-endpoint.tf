@@ -4,8 +4,7 @@
 # egress through the NAT gateway to the state account's public endpoint (allowed
 # by an IP firewall rule), they reach it over the vnet through a private
 # endpoint. This is the proper private path: it does not depend on the runner's
-# outbound IP (Azure Container Instances do not reliably egress via a subnet NAT
-# gateway), and state traffic never touches the public endpoint.
+# outbound IP, and state traffic never touches the public endpoint.
 #
 # The runner module exposes its vnet and private-endpoint subnet, so the endpoint
 # drops straight into the network it already built (alongside the ACR endpoint).

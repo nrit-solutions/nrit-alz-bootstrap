@@ -1,5 +1,5 @@
 # Pull-request checks: the repository's own pre-commit hooks (fail), the
-# offline script test (fail) and the changelog reminder (warn only).
+# offline tests (fail) and the changelog reminder (warn only).
 name: pr-checks
 
 on:
@@ -43,7 +43,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
-  # Offline: az and curl are stubbed, so no Azure login.
+  # No Azure login: az and curl are stubbed, and the Terraform providers mocked.
   tests:
     runs-on: ubuntu-latest
     steps:
@@ -55,3 +55,7 @@ jobs:
           cache: true
 
       - run: python3 tests/test_create_backend.py
+
+      - run: terraform init -backend=false -input=false
+
+      - run: terraform test

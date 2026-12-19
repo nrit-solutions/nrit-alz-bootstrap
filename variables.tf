@@ -373,33 +373,13 @@ variable "allow_state_access_from_my_ip" {
   default     = false
 }
 
-variable "runner_compute_type" {
-  description = "Compute for self-hosted runners. azure_container_app (default) uses Container App Jobs that scale to zero when idle, so you pay only while a job runs: the cheapest option. azure_container_instance uses always-on container instances: no cold start, but standing cost."
-  type        = string
-  default     = "azure_container_app"
-  validation {
-    condition     = contains(["azure_container_app", "azure_container_instance"], var.runner_compute_type)
-    error_message = "runner_compute_type must be azure_container_app or azure_container_instance."
-  }
-}
-
 variable "container_app_max_execution_count" {
-  description = "Maximum concurrent Container App Job executions for the self_hosted_private posture with runner_compute_type = azure_container_app. Each execution is one ephemeral runner, billed per vCPU/GiB-second while it runs, and the job scales to zero when idle. A higher cap costs nothing extra while runs end normally, but it is also the number of hung executions an outage can bill at once, each up to container_app_replica_timeout. Default 1 runs jobs one at a time. Maps to the AVM module input of the same name."
+  description = "Maximum concurrent Container App Job executions for the self_hosted_private posture. Each execution is one ephemeral runner, billed per vCPU/GiB-second while it runs, and the job scales to zero when idle. A higher cap costs nothing extra while runs end normally, but it is also the number of hung executions an outage can bill at once, each up to container_app_replica_timeout. Default 1 runs jobs one at a time. Maps to the AVM module input of the same name."
   type        = number
   default     = 1
   validation {
     condition     = var.container_app_max_execution_count >= 1 && var.container_app_max_execution_count <= 10
     error_message = "container_app_max_execution_count must be between 1 and 10."
-  }
-}
-
-variable "container_instance_count" {
-  description = "Number of always-on container instance runners for the self_hosted_private posture with runner_compute_type = azure_container_instance. Unlike Container App Jobs these do not scale to zero, so each instance is a direct standing cost. Default 1. Maps to the AVM module input of the same name."
-  type        = number
-  default     = 1
-  validation {
-    condition     = var.container_instance_count >= 1 && var.container_instance_count <= 10
-    error_message = "container_instance_count must be between 1 and 10."
   }
 }
 
@@ -464,7 +444,7 @@ variable "container_app_replica_timeout" {
 }
 
 variable "container_app_polling_interval_seconds" {
-  description = "Seconds between KEDA checks of the GitHub job queue for runner_compute_type = azure_container_app. A queued job waits on average half this interval before a runner execution starts, on top of the container start itself. The AVM default of 30 added about 15 seconds to every self-hosted job; 10 keeps the wait small at 360 polls per hour, each one or two GitHub API requests on the runners App, well inside its 5,000 per hour budget. Polling is not billed by Azure; the job still scales to zero. Below 5 the API budget starts to matter for little further gain."
+  description = "Seconds between KEDA checks of the GitHub job queue (self_hosted_private only). A queued job waits on average half this interval before a runner execution starts, on top of the container start itself. The AVM default of 30 added about 15 seconds to every self-hosted job; 10 keeps the wait small at 360 polls per hour, each one or two GitHub API requests on the runners App, well inside its 5,000 per hour budget. Polling is not billed by Azure; the job still scales to zero. Below 5 the API budget starts to matter for little further gain."
   type        = number
   default     = 10
 

@@ -28,7 +28,7 @@ provider "azurerm" {
 
 provider "azapi" {
   subscription_id = var.management_subscription_id
-  # The runners module passes no tags to its virtual network and container groups.
+  # The runners module passes no tags to its virtual network.
   default_tags = var.tags
 }
 

@@ -114,9 +114,7 @@ amba_action_group_email = "alerts@customer.example" # monitored inbox for every 
 # limit_environments_to_default_branch = true
 
 # Runner cost controls (self_hosted_private only):
-# runner_compute_type               = "azure_container_app" # scale-to-zero, cheapest (default)
-# container_app_max_execution_count = 1                      # max concurrent Container App Job runners (scales to zero)
-# container_instance_count          = 1                      # always-on ACI runners (only for azure_container_instance)
+# container_app_max_execution_count = 1 # max concurrent Container App Job runners (scales to zero)
 # runner_vnet_address_space         = "10.0.0.0/24"
 
 # Runner image (self_hosted_private only). The default imports the prebuilt,
