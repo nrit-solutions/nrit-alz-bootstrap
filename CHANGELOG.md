@@ -27,9 +27,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scripts need and which Windows setups work. No apply needed.
 - This repository was published on 2026-10-14 from the private operator
   repository. It carries no earlier history. No apply needed.
+- `tags` now reaches every taggable resource the runners module creates, with
+  one exception on the build-from-source fallback (last point below). The
+  virtual network was left out, because the module passes no tags to it; the
+  azapi provider's default tags fill that gap.
+  `scripts/create-backend.sh` puts the same tags on the bootstrap state account
+  and its resource group. The README section
+  [Tags](README.md#tags) describes the input.
+  - With `tags` empty (the default) nothing changes and no apply is needed.
+  - Setting `tags` for the first time updates every taggable resource, so it
+    needs a full apply with the usual keys exported.
+  - With `tags` already set, the next plan adds them to the virtual network in
+    place. On the default image import, apply with
+    `terraform apply -var-file=<tfvars> -target='module.runners'`.
+    The next `scripts/create-backend.sh` run adds them to the state account and
+    its resource group and removes no other tag.
+  - When a tag policy has added tags the code does not know, the first plan
+    removes them, as before. Set the same names and values in `tags` first. The
+    plan then shows no change where they match. Never apply the removal: the
+    policy adds the tags again.
+  - Adding tags replaces no Azure resource. On the build-from-source fallback
+    it starts a new image build that a plain apply makes fail, so follow the
+    three steps in the README section. The registry's private endpoint stays
+    untagged there.
+- `tests/`: offline tests for the tags input, run by `pr-checks.yml`. No apply
+  needed.
 
 ### Changed
 
+- `customers/_example.tfvars` no longer sets `tags`. It shows the customer
+  template's set as a commented example to replace. Existing tfvars files are
+  not affected. No apply needed.
 - The build-from-source runner fallback builds the public
   `nrit-alz-runner-image` repository instead of a vendored copy in this
   repository, so it gets the same non-root image as the prebuilt one. The old

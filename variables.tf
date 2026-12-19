@@ -32,7 +32,7 @@ variable "management_subscription_id" {
 }
 
 variable "tags" {
-  description = "Tags applied to all bootstrap resources."
+  description = "Tags set on every taggable resource and resource group the bootstrap creates, also inside modules and by scripts/create-backend.sh. The names and values are free, within the Azure limits in the README. Empty (default) sets none. Set it when an Azure Policy adds tags to the bootstrap resources, with the same names and values, or the next plan removes the tags the policy added."
   type        = map(string)
   default     = {}
 }
