@@ -310,7 +310,9 @@ the bootstrap writes.
 
 `tests/test_create_backend.py` checks the tags `scripts/create-backend.sh`
 sets, with `az` stubbed. It needs `terraform`, `python3` and `jq`, and no Azure
-login. It also runs on every pull request.
+login. `tests/options.tftest.hcl` plans the bootstrap with mocked providers: run
+`terraform init -backend=false`, then `terraform test`. Both run on every pull
+request.
 
 ## Related repositories
 

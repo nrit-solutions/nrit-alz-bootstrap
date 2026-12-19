@@ -8,17 +8,15 @@
 # zone connectivity stack, so there is no circular dependency at onboarding; it
 # can be peered to the hub later if runners must reach private workload resources.
 #
-# Cost: the default runner_compute_type is azure_container_app, Container App
-# Jobs that scale to zero when idle, so you pay only while a deploy runs.
-# container_app_max_execution_count caps concurrency (default 1). It costs
-# nothing while runs end normally, but it is also the ceiling on what hung
-# executions can burn in an outage. azure_container_instance is the
-# always-on alternative, sized by container_instance_count (a standing cost).
+# Cost: the runners are Container App Jobs that scale to zero when idle, so you
+# pay only while a deploy runs. container_app_max_execution_count caps
+# concurrency (default 1). It costs nothing while runs end normally, but it is
+# also the ceiling on what hung executions can burn in an outage.
 
 # Container Apps needs the Microsoft.App resource provider registered. Harmless
 # if it already is.
 resource "azapi_resource_action" "register_container_apps" {
-  count       = local.use_private_networking && var.runner_compute_type == "azure_container_app" ? 1 : 0
+  count       = local.use_private_networking ? 1 : 0
   type        = "Microsoft.Resources/subscriptions@2021-04-01"
   resource_id = "/subscriptions/${var.management_subscription_id}"
   action      = "providers/Microsoft.App/register"
@@ -55,7 +53,7 @@ resource "azurerm_public_ip" "runner_egress" {
 
 # The module hard-codes the log-analytics destination, so the environment is ours: azure-monitor lets the landing zone's diagnostic policy route runner logs.
 resource "azapi_resource" "runner_environment" {
-  count     = local.use_private_networking && var.runner_compute_type == "azure_container_app" ? 1 : 0
+  count     = local.use_private_networking ? 1 : 0
   type      = "Microsoft.App/managedEnvironments@2024-10-02-preview"
   name      = "cae-runner-${var.location_short}"
   parent_id = azurerm_resource_group.runners[0].id
@@ -108,6 +106,7 @@ module "runners" {
   resource_group_creation_enabled = false
   parent_id                       = azurerm_resource_group.runners[0].id
 
+  # The try below: a refresh-only plan fails without it on a deployment that has no wait resource in its state yet.
   container_app_environment_creation_enabled = false
   container_app_environment_id               = try(time_sleep.runner_environment_settle[0].triggers["environment_id"], null)
   log_analytics_workspace_creation_enabled   = false
@@ -128,10 +127,7 @@ module "runners" {
   version_control_system_github_application_installation_id = local.runners_use_app ? var.github_runners_app_installation_id : ""
   version_control_system_github_application_key             = local.runners_use_app ? var.github_runners_app_private_key : null
 
-  # Compute. azure_container_app scales to zero when idle (the cost-optimal
-  # default); azure_container_instance is always-on. Inputs for the unused
-  # compute type are ignored by the module.
-  compute_types = [var.runner_compute_type]
+  compute_types = ["azure_container_app"]
 
   container_app_min_execution_count      = 0
   container_app_max_execution_count      = var.container_app_max_execution_count
@@ -139,9 +135,6 @@ module "runners" {
   container_app_polling_interval_seconds = var.container_app_polling_interval_seconds
   container_app_container_cpu            = var.container_app_container_cpu
   container_app_container_memory         = var.container_app_container_memory
-
-  container_instance_count                  = var.container_instance_count
-  container_instance_use_availability_zones = false
 
   # Runner image. Default: the prebuilt signed image, imported by digest into
   # the bootstrap-owned Basic registry (runner-image.tf); the module then only
